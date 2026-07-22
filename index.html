@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>키예노 공사 공정표 데모</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#f1f5f9;font-size:13px;color:#1e293b;}
+#wrap{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.toolbar{background:#1e293b;color:#fff;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;}
+.logo{width:34px;height:34px;background:#3b82f6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0;}
+.site-info .title{font-size:14px;font-weight:700;}
+.site-info .sub{font-size:11px;color:#94a3b8;margin-top:1px;}
+.toolbar-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.btn{border:none;border-radius:7px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+.btn:hover{opacity:.82;}
+.btn-blue{background:#3b82f6;color:#fff;}
+.btn-outline{background:transparent;color:#cbd5e1;border:1px solid #475569;}
+.btn-green{background:#10b981;color:#fff;}
+.btn-gray{background:#334155;color:#e2e8f0;}
+.navbar{background:#fff;border-bottom:2px solid #e2e8f0;padding:7px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-arrow{width:28px;height:28px;border:1px solid #d1d5db;border-radius:7px;background:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:#374151;}
+.nav-arrow:hover{background:#f1f5f9;}
+.nav-range{font-size:12px;font-weight:600;color:#374151;min-width:160px;text-align:center;}
+.legend{margin-left:auto;display:flex;gap:14px;font-size:11px;color:#64748b;}
+.leg{display:flex;align-items:center;gap:4px;}
+.leg-dot{width:11px;height:11px;border-radius:3px;}
+#gantt-wrap{flex:1;overflow:auto;background:#f1f5f9;}
+table#gt{border-collapse:collapse;background:#fff;}
+table#gt th,table#gt td{border:1px solid #e2e8f0;}
+.h-fix{position:sticky;top:0;z-index:30;background:#fff;}
+.h-zone-label{background:#f8fafc;font-weight:700;font-size:12px;color:#374151;text-align:center;padding:6px 4px;width:280px;min-width:280px;}
+.h-month{background:#eff6ff;font-weight:700;font-size:11px;color:#1d4ed8;text-align:center;padding:3px 2px;}
+.h-day{text-align:center;font-weight:600;font-size:11px;padding:2px;width:28px;min-width:28px;background:#fff;}
+.h-dow{text-align:center;font-weight:500;font-size:10px;padding:2px;background:#fff;}
+.sat{color:#2563eb!important;background:#eff6ff!important;}
+.sun{color:#dc2626!important;background:#fef2f2!important;}
+.fix-l{position:sticky;left:0;z-index:10;background:#fff;}
+.zone-row td{background:#334155!important;color:#f1f5f9!important;font-weight:700;font-size:12px;padding:5px 12px;}
+.bar-row td{background:#fff;height:28px;}
+.td-zone{width:55px;min-width:55px;font-size:10px;color:#94a3b8;text-align:center;padding:2px;}
+.td-vendor{width:80px;min-width:80px;font-size:10px;color:#64748b;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.td-name{width:145px;min-width:145px;padding:3px 6px;}
+.name-row{display:flex;align-items:center;justify-content:space-between;gap:3px;}
+.trade-name{font-weight:700;font-size:12px;color:#1e293b;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.act-btns{display:flex;gap:2px;flex-shrink:0;}
+.act-btn{border:none;border-radius:5px;padding:2px 6px;font-size:10px;cursor:pointer;font-weight:600;}
+.act-btn-edit{background:#eff6ff;color:#2563eb;}
+.act-btn-del{background:#fee2e2;color:#dc2626;}
+.planned-row{font-size:10px;color:#64748b;margin-top:2px;}
+.planned-val{color:#2563eb;font-weight:700;border-bottom:1px dashed #93c5fd;cursor:pointer;padding:0 1px;}
+.planned-val:hover{background:#eff6ff;border-radius:2px;}
+.planned-inp{width:44px;border:1px solid #3b82f6;border-radius:4px;padding:1px 3px;font-size:10px;font-weight:700;outline:none;}
+.td-date{width:28px;min-width:28px;height:28px;padding:0;}
+.bar-block{margin:6px 2px 0;border-radius:3px;height:14px;}
+.shift-row td{height:20px;}
+.td-shift-label{width:280px;min-width:280px;padding:2px 10px;font-size:11px;font-weight:600;}
+.td-day-lbl{background:#dbeafe;color:#1d4ed8;}
+.td-night-lbl{background:#ffedd5;color:#c2410c;}
+.td-over-lbl{background:#ede9fe;color:#6d28d9;}
+.td-worker{width:28px;min-width:28px;height:20px;text-align:center;font-size:10px;font-weight:600;cursor:pointer;}
+.td-worker:hover{filter:brightness(.92);}
+.w-day{background:#dbeafe;color:#1d4ed8;}
+.w-night{background:#ffedd5;color:#c2410c;}
+.w-over{background:#ede9fe;color:#6d28d9;}
+.w-exceed{background:#fee2e2!important;color:#dc2626!important;font-weight:900;}
+.empty-row td{text-align:center;padding:60px;color:#94a3b8;font-size:14px;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 48px rgba(0,0,0,.25);}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #f1f5f9;}
+.modal-hd-title{font-size:15px;font-weight:700;}
+.modal-bd{padding:16px 20px;}
+.modal-ft{display:flex;gap:8px;padding:14px 20px;border-top:1px solid #f1f5f9;}
+.form-g{margin-bottom:13px;}
+.form-lbl{font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;}
+.req{color:#ef4444;}
+.form-ctrl{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit;}
+.form-ctrl:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15);}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.err-box{background:#fef2f2;color:#dc2626;font-size:12px;padding:9px 12px;border-radius:7px;margin-bottom:12px;}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.sw{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+.sw:hover{transform:scale(1.1);}
+.sw.on{border-color:#1e293b;transform:scale(1.2);}
+.zone-item{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:7px;padding:8px 12px;margin-bottom:6px;}
+.wt{width:100%;border-collapse:collapse;font-size:12px;}
+.wt th{background:#f8fafc;padding:6px 8px;text-align:left;font-weight:600;color:#64748b;border-bottom:1px solid #e2e8f0;}
+.wt td{padding:6px 8px;border-bottom:1px solid #f1f5f9;}
+.toast{position:fixed;bottom:22px;right:22px;background:#1e293b;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;z-index:999;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="toolbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="logo">K</div>
+      <div class="site-info">
+        <div class="title">KT&amp;G 미래인재원 대전기숙사 공사 공정표</div>
+        <div class="sub">대전광역시 유성구 · 2026-07-01 ~ 2027-01-31</div>
+      </div>
+    </div>
+    <div class="toolbar-btns">
+      <button class="btn btn-gray" onclick="openZoneModal()">&#9881; 구역 관리</button>
+      <button class="btn btn-blue" onclick="openTradeModal(null)">&#43; 공종 추가</button>
+      <button class="btn btn-green" onclick="syncAtt()">&#8635; 출퇴근 동기화</button>
+      <button class="btn btn-outline" onclick="doExport()">&#8595; 엑셀 다운로드</button>
+    </div>
+  </div>
+  <div class="navbar">
+    <button class="nav-arrow" onclick="navLeft()">&#8249;</button>
+    <div class="nav-range" id="nav-range"></div>
+    <button class="nav-arrow" onclick="navRight()">&#8250;</button>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#93c5fd;"></div>주간</div>
+      <div class="leg"><div class="leg-dot" style="background:#fdba74;"></div>야간</div>
+      <div class="leg"><div class="leg-dot" style="background:#c4b5fd;"></div>철야</div>
+      <div class="leg"><div class="leg-dot" style="background:#fca5a5;"></div>예산초과</div>
+    </div>
+  </div>
+  <div id="gantt-wrap">
+    <table id="gt"><thead id="gt-head"></thead><tbody id="gt-body"></tbody></table>
+  </div>
+</div>
+
+<div id="trade-modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-hd-title" id="tm-title">공종 추가</div>
+      <button class="btn btn-outline" style="padding:4px 8px;" onclick="closeTradeModal()">&#10005;</button>
+    </div>
+    <div class="modal-bd">
+      <div id="tm-err" class="err-box" style="display:none;"></div>
+      <div class="form-g"><label class="form-lbl">구역</label><select class="form-ctrl" id="tm-zone"></select></div>
+      <div class="form-g"><label class="form-lbl">협력업체</label><select class="form-ctrl" id="tm-vendor" onchange="onVendorChange()"></select></div>
+      <div class="form-g"><label class="form-lbl">공종명 <span class="req">*</span></label><input type="text" class="form-ctrl" id="tm-name" placeholder="예: 목공사, 경량공사, 타일공사"></div>
+      <div class="form-g"><label class="form-lbl">예상 투입 인원 (총 인원수)</label><input type="number" class="form-ctrl" id="tm-planned" value="0" min="0"></div>
+      <div class="form-row2 form-g">
+        <div><label class="form-lbl">공정 시작일 <span class="req">*</span></label><input type="date" class="form-ctrl" id="tm-start"></div>
+        <div><label class="form-lbl">공정 종료일 <span class="req">*</span></label><input type="date" class="form-ctrl" id="tm-end"></div>
+      </div>
+      <div class="form-g"><label class="form-lbl">공정 바 색상</label><div class="swatches" id="sw-wrap"></div></div>
+      <div class="form-g"><label class="form-lbl">마일스톤 메모 (선택)</label><input type="text" class="form-ctrl" id="tm-memo" placeholder="예: 벽체 골조 완성"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" style="flex:1;color:#374151;" onclick="closeTradeModal()">취소</button>
+      <button class="btn btn-blue" style="flex:1;" onclick="saveTrade()">&#10003; 저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="zone-modal" class="modal-bg" style="display:none;">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-hd"><div class="modal-hd-title">구역 관리</div><button class="btn btn-outline" style="padding:4px 8px;" onclick="closeZoneModal()">&#10005;</button></div>
+    <div class="modal-bd">
+      <div id="zone-list"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <input type="text" class="form-ctrl" id="new-zone" placeholder="새 구역명 (예: 1층, 옥상)" style="flex:1;">
+        <button class="btn btn-blue" onclick="addZone()">추가</button>
+      </div>
+    </div>
+    <div class="modal-ft"><button class="btn btn-outline" style="flex:1;color:#374151;" onclick="closeZoneModal()">닫기</button></div>
+  </div>
+</div>
+
+<div id="worker-modal" class="modal-bg" style="display:none;">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-hd">
+      <div><div class="modal-hd-title" id="wm-title"></div><div style="font-size:11px;color:#94a3b8;margin-top:2px;" id="wm-sub"></div></div>
+      <button class="btn btn-outline" style="padding:4px 8px;" onclick="closeWorkerModal()">&#10005;</button>
+    </div>
+    <div class="modal-bd" style="padding:10px 14px;">
+      <table class="wt"><thead><tr><th>이름</th><th>업체</th><th>출근</th><th>퇴근</th><th style="color:#2563eb;text-align:center;">주간</th><th style="color:#ea580c;text-align:center;">야간</th><th style="color:#7c3aed;text-align:center;">철야</th></tr></thead><tbody id="wm-body"></tbody></table>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" style="flex:1;color:#374151;" onclick="closeWorkerModal()">취소</button>
+      <button class="btn btn-blue" style="flex:1;" onclick="saveWorkers()">&#10003; 저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var SCHED_START = '2026-07-01';
+var SCHED_END   = '2027-01-31';
+var VIEW_DAYS   = 30;
+var viewStart   = SCHED_START;
+var selColor    = '#3b82f6';
+var editId      = null;
+var curWM       = null;
+
+var zones = [
+  {id:'z1',name:'1층'},{id:'z2',name:'2층~7층'},{id:'z3',name:'사생실'},{id:'z4',name:'외부'}
+];
+var trades = [
+  {id:'t1',zoneId:'z1',name:'가설공사',vendor:'(주)키예노',planned:20,start:'2026-07-01',end:'2026-07-15',color:'#64748b',memo:'가설 설치 완료'},
+  {id:'t2',zoneId:'z1',name:'목공사',vendor:'한성목공',planned:45,start:'2026-07-05',end:'2026-09-10',color:'#f59e0b',memo:'벽체 골조 완성'},
+  {id:'t3',zoneId:'z1',name:'경량공사',vendor:'대한경량',planned:30,start:'2026-07-20',end:'2026-09-30',color:'#3b82f6',memo:''},
+  {id:'t4',zoneId:'z1',name:'타일공사',vendor:'신성타일',planned:25,start:'2026-09-01',end:'2026-10-31',color:'#10b981',memo:'욕실 타일 완료'},
+  {id:'t5',zoneId:'z2',name:'목공사',vendor:'한성목공',planned:80,start:'2026-07-10',end:'2026-10-15',color:'#f59e0b',memo:''},
+  {id:'t6',zoneId:'z2',name:'경량공사',vendor:'대한경량',planned:60,start:'2026-08-01',end:'2026-11-15',color:'#3b82f6',memo:''},
+  {id:'t7',zoneId:'z2',name:'도장공사',vendor:'미래도장',planned:40,start:'2026-10-01',end:'2026-12-15',color:'#8b5cf6',memo:'도장 마감'},
+  {id:'t8',zoneId:'z3',name:'수장공사',vendor:'우리수장',planned:35,start:'2026-09-15',end:'2026-12-31',color:'#ec4899',memo:''},
+  {id:'t9',zoneId:'z3',name:'설비공사',vendor:'한국설비',planned:50,start:'2026-07-15',end:'2026-12-20',color:'#14b8a6',memo:'배관 완료'},
+  {id:'t10',zoneId:'z4',name:'금속공사',vendor:'강남금속',planned:20,start:'2026-10-01',end:'2027-01-15',color:'#f97316',memo:''},
+  {id:'t11',zoneId:'z4',name:'준공청소',vendor:'청결청소',planned:15,start:'2027-01-10',end:'2027-01-31',color:'#6366f1',memo:'준공 완료'}
+];
+var vendors = [
+  {id:'v1',name:'(주)키예노',trades:['가설공사']},{id:'v2',name:'한성목공',trades:['목공사']},
+  {id:'v3',name:'대한경량',trades:['경량공사']},{id:'v4',name:'신성타일',trades:['타일공사']},
+  {id:'v5',name:'미래도장',trades:['도장공사']},{id:'v6',name:'우리수장',trades:['수장공사']},
+  {id:'v7',name:'한국설비',trades:['설비공사']},{id:'v8',name:'강남금속',trades:['금속공사']},
+  {id:'v9',name:'청결청소',trades:['준공청소']}
+];
+var BAR_COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#64748b'];
+var daily = {};
+var dummyW = {
+  '(주)키예노':[{id:'w1',name:'김철수',in:'07:30',out:'18:20'},{id:'w2',name:'이영희',in:'08:00',out:'17:45'}],
+  '한성목공':[{id:'w3',name:'박민준',in:'07:45',out:'20:30'},{id:'w4',name:'최지훈',in:'18:30',out:'23:00'},{id:'w5',name:'정수현',in:'08:00',out:'17:30'}],
+  '대한경량':[{id:'w6',name:'강동원',in:'07:30',out:'17:00'},{id:'w7',name:'윤서연',in:'08:30',out:'18:00'}],
+  '신성타일':[{id:'w8',name:'임재현',in:'08:00',out:'17:30'},{id:'w9',name:'오민지',in:'17:30',out:null}],
+  '한국설비':[{id:'w10',name:'장현우',in:'07:00',out:'17:00'},{id:'w11',name:'배성진',in:'08:00',out:'19:00'},{id:'w12',name:'권나영',in:'18:00',out:'02:00'}]
+};
+
+function addDays(s,n){var d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function getDow(s){return new Date(s+'T00:00:00').getDay();}
+function isSat(s){return getDow(s)===6;}
+function isSun(s){return getDow(s)===0;}
+function getDayNum(s){return parseInt(s.slice(8));}
+function getDowLabel(s){return ['일','월','화','수','목','금','토'][getDow(s)];}
+function getMonthLabel(s){return parseInt(s.slice(5,7))+'월';}
+function getVisibleDays(){
+  var end=addDays(viewStart,VIEW_DAYS-1);
+  if(end>SCHED_END)end=SCHED_END;
+  var r=[],c=viewStart;
+  while(c<=end){r.push(c);c=addDays(c,1);}
+  return r;
+}
+function getMonthGroups(days){
+  var g=[],cur='';
+  for(var i=0;i<days.length;i++){var m=getMonthLabel(days[i]);if(m!==cur){g.push({label:m,span:1});cur=m;}else g[g.length-1].span++;}
+  return g;
+}
+function getCumulative(tid,upTo){
+  var data=daily[tid]||{},sum=0,keys=Object.keys(data);
+  for(var i=0;i<keys.length;i++){if(keys[i]<=upTo){var r=data[keys[i]];sum+=(r.day||0)+(r.night||0)+(r.overnight||0);}}
+  return sum;
+}
+function getTotalActual(tid){
+  var data=daily[tid]||{},sum=0,keys=Object.keys(data);
+  for(var i=0;i<keys.length;i++){var r=data[keys[i]];sum+=(r.day||0)+(r.night||0)+(r.overnight||0);}
+  return sum;
+}
+function inBar(t,d){return t.start&&t.end&&d>=t.start&&d<=t.end;}
+
+function genDummy(){
+  var today=new Date().toISOString().slice(0,10);
+  for(var i=0;i<trades.length;i++){
+    var t=trades[i];daily[t.id]={};
+    if(!t.start||!t.end)continue;
+    var c=t.start;
+    while(c<=t.end&&c<=today){
+      if(!isSun(c)){daily[t.id][c]={day:Math.floor(Math.random()*4)+1,night:Math.random()>.7?Math.floor(Math.random()*2)+1:0,overnight:Math.random()>.88?1:0};}
+      c=addDays(c,1);
+    }
+  }
+}
+
+function render(){
+  var days=getVisibleDays();
+  if(!days.length)return;
+  document.getElementById('nav-range').textContent=days[0]+' ~ '+days[days.length-1];
+  renderHead(days);renderBody(days);
+}
+
+function mk(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;}
+
+function renderHead(days){
+  var thead=document.getElementById('gt-head');thead.innerHTML='';
+  var mgs=getMonthGroups(days);
+  var r1=document.createElement('tr');r1.className='h-fix';
+  var thM=mk('th','h-zone-label fix-l h-fix');thM.setAttribute('colspan','3');thM.setAttribute('rowspan','3');thM.style.width='280px';
+  thM.innerHTML='<span style="color:#2563eb;font-size:13px;font-weight:700;">구 분</span>';r1.appendChild(thM);
+  for(var i=0;i<mgs.length;i++){var th=mk('th','h-month h-fix');th.setAttribute('colspan',mgs[i].span);th.textContent=mgs[i].label;r1.appendChild(th);}
+  thead.appendChild(r1);
+  var r2=document.createElement('tr');r2.className='h-fix';
+  for(var i=0;i<days.length;i++){var cls='h-day h-fix'+(isSun(days[i])?' sun':isSat(days[i])?' sat':'');var th=mk('th',cls);th.textContent=getDayNum(days[i]);r2.appendChild(th);}
+  thead.appendChild(r2);
+  var r3=document.createElement('tr');r3.className='h-fix';
+  for(var i=0;i<days.length;i++){var cls='h-dow h-fix'+(isSun(days[i])?' sun':isSat(days[i])?' sat':'');var th=mk('th',cls);th.textContent=getDowLabel(days[i]);r3.appendChild(th);}
+  thead.appendChild(r3);
+}
+
+function renderBody(days){
+  var tbody=document.getElementById('gt-body');tbody.innerHTML='';
+  var zoneMap={};
+  for(var i=0;i<trades.length;i++){var zid=trades[i].zoneId||'__none__';if(!zoneMap[zid])zoneMap[zid]=[];zoneMap[zid].push(trades[i]);}
+  var rendered=false;
+  for(var zi=0;zi<zones.length;zi++){
+    var z=zones[zi],zTrades=zoneMap[z.id];
+    if(!zTrades||!zTrades.length)continue;
+    rendered=true;
+    var zr=document.createElement('tr');zr.className='zone-row';
+    var ztd=mk('td','fix-l');ztd.setAttribute('colspan','3');ztd.style.width='280px';ztd.textContent='▶ '+z.name;zr.appendChild(ztd);
+    for(var di=0;di<days.length;di++){var dtd=document.createElement('td');dtd.style.background='#334155';zr.appendChild(dtd);}
+    tbody.appendChild(zr);
+    for(var ti=0;ti<zTrades.length;ti++)renderTrade(tbody,zTrades[ti],z,days);
+  }
+  if(zoneMap['__none__']){for(var ti=0;ti<zoneMap['__none__'].length;ti++)renderTrade(tbody,zoneMap['__none__'][ti],null,days);rendered=true;}
+  if(!rendered){var er=document.createElement('tr');er.className='empty-row';var etd=document.createElement('td');etd.setAttribute('colspan',3+days.length);etd.textContent='+ 공종 추가 버튼을 눌러 공종을 추가하세요.';er.appendChild(etd);tbody.appendChild(er);}
+}
+
+function renderTrade(tbody,trade,zone,days){
+  var total=getTotalActual(trade.id),isOver=trade.planned>0&&total>trade.planned;
+  var br=document.createElement('tr');br.className='bar-row';
+  var tdZ=mk('td','td-zone fix-l');tdZ.textContent=zone?zone.name:'';br.appendChild(tdZ);
+  var tdV=mk('td','td-vendor');tdV.title=trade.vendor||'';tdV.textContent=trade.vendor||'';br.appendChild(tdV);
+  var tdN=mk('td','td-name');
+  var nameRow=mk('div','name-row');
+  var nameSpan=mk('span','trade-name');nameSpan.title=trade.name;nameSpan.textContent=trade.name;
+  var actBtns=mk('span','act-btns');
+  var btnEdit=mk('button','act-btn act-btn-edit','수정');
+  (function(tid){btnEdit.onclick=function(){openTradeModal(tid);};})(trade.id);
+  var btnDel=mk('button','act-btn act-btn-del','삭제');
+  (function(tid){btnDel.onclick=function(){deleteTrade(tid);};})(trade.id);
+  actBtns.appendChild(btnEdit);actBtns.appendChild(btnDel);
+  nameRow.appendChild(nameSpan);nameRow.appendChild(actBtns);
+  var pRow=mk('div','planned-row');
+  pRow.appendChild(document.createTextNode('예상 '));
+  var pSpan=mk('span','planned-val');pSpan.textContent=trade.planned+'명';pSpan.title='클릭하여 수정';
+  (function(tid,sp){pSpan.onclick=function(){editPlanned(tid,sp);};})(trade.id,pSpan);
+  pRow.appendChild(pSpan);
+  pRow.appendChild(document.createTextNode(' / 실 '+total+'명'));
+  if(isOver){var os=mk('span','','  ⚠ 초과');os.style.cssText='color:#dc2626;font-weight:700;';pRow.appendChild(os);}
+  tdN.appendChild(nameRow);tdN.appendChild(pRow);br.appendChild(tdN);
+  for(var di=0;di<days.length;di++){
+    var d=days[di],tdD=mk('td','td-date'),cum=getCumulative(trade.id,d),cellOver=trade.planned>0&&cum>trade.planned;
+    if(inBar(trade,d)){var bar=mk('div','bar-block');bar.style.background=cellOver?'#fca5a5':trade.color;bar.style.opacity=cellOver?'1':'0.85';tdD.appendChild(bar);}
+    if(isSun(d))tdD.style.background='#fef2f2';else if(isSat(d))tdD.style.background='#f8fafc';
+    br.appendChild(tdD);
+  }
+  tbody.appendChild(br);
+  addShiftRow(tbody,trade,days,'day','└ 주간','td-day-lbl','w-day');
+  addShiftRow(tbody,trade,days,'night','└ 야간','td-night-lbl','w-night');
+  addShiftRow(tbody,trade,days,'overnight','└ 철야','td-over-lbl','w-over');
+}
+
+function addShiftRow(tbody,trade,days,type,label,lblCls,cellCls){
+  var tr=document.createElement('tr');tr.className='shift-row';
+  var tdL=mk('td','td-shift-label fix-l '+lblCls);tdL.setAttribute('colspan','3');tdL.textContent=label;tr.appendChild(tdL);
+  for(var di=0;di<days.length;di++){
+    var d=days[di],rec=(daily[trade.id]||{})[d],count=rec?(rec[type]||0):0,cum=getCumulative(trade.id,d),exceed=trade.planned>0&&cum>trade.planned;
+    var tdW=mk('td','td-worker');
+    if(count>0){tdW.className='td-worker '+(exceed?'w-exceed':cellCls);tdW.textContent=count;tdW.title=trade.name+' '+label.replace('└ ','')+' '+d+': '+count+'명';
+      (function(tr2,d2,tp){tdW.onclick=function(){openWorkerModal(tr2,d2,tp);};})(trade,d,type);}
+    if(isSun(d)&&count===0)tdW.style.background='#fef2f2';else if(isSat(d)&&count===0)tdW.style.background='#f8fafc';
+    tr.appendChild(tdW);
+  }
+  tbody.appendChild(tr);
+}
+
+function navLeft(){var n=addDays(viewStart,-VIEW_DAYS);viewStart=n<SCHED_START?SCHED_START:n;render();}
+function navRight(){var n=addDays(viewStart,VIEW_DAYS);var max=addDays(SCHED_END,-(VIEW_DAYS-1));viewStart=n>max?max:n;render();}
+
+function editPlanned(tid,spanEl){
+  if(spanEl.querySelector('input'))return;
+  var t=null;for(var i=0;i<trades.length;i++){if(trades[i].id===tid){t=trades[i];break;}}
+  if(!t)return;
+  var inp=document.createElement('input');inp.type='number';inp.value=t.planned;inp.min='0';inp.className='planned-inp';
+  spanEl.innerHTML='';spanEl.appendChild(inp);inp.focus();inp.select();
+  function save(){var v=parseInt(inp.value);if(!isNaN(v)&&v>=0){t.planned=v;toast('예상 투입 인원이 '+v+'명으로 저장되었습니다.');}render();}
+  inp.addEventListener('blur',save);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')inp.blur();if(e.key==='Escape')render();});
+}
+
+function openTradeModal(id){
+  editId=id||null;var t=null;
+  if(id)for(var i=0;i<trades.length;i++){if(trades[i].id===id){t=trades[i];break;}}
+  document.getElementById('tm-title').textContent=t?'공종 수정':'공종 추가';
+  document.getElementById('tm-err').style.display='none';
+  var zSel=document.getElementById('tm-zone');zSel.innerHTML='<option value="">구역 없음</option>';
+  for(var i=0;i<zones.length;i++){var o=document.createElement('option');o.value=zones[i].id;o.textContent=zones[i].name;if(t&&t.zoneId===zones[i].id)o.selected=true;zSel.appendChild(o);}
+  var vSel=document.getElementById('tm-vendor');vSel.innerHTML='<option value="">업체 선택 (선택사항)</option>';
+  for(var i=0;i<vendors.length;i++){var o=document.createElement('option');o.value=vendors[i].id;o.textContent=vendors[i].name+' ('+vendors[i].trades.join(', ')+')';if(t&&t.vendor===vendors[i].name)o.selected=true;vSel.appendChild(o);}
+  document.getElementById('tm-name').value=t?t.name:'';
+  document.getElementById('tm-planned').value=t?t.planned:0;
+  document.getElementById('tm-start').value=t?t.start:SCHED_START;
+  document.getElementById('tm-end').value=t?t.end:SCHED_END;
+  document.getElementById('tm-memo').value=t?(t.memo||''):'';
+  selColor=t?t.color:'#3b82f6';renderSwatches();
+  document.getElementById('trade-modal').style.display='flex';
+}
+function renderSwatches(){
+  var c=document.getElementById('sw-wrap');c.innerHTML='';
+  for(var i=0;i<BAR_COLORS.length;i++){
+    var sw=mk('div','sw'+(selColor===BAR_COLORS[i]?' on':''));sw.style.background=BAR_COLORS[i];
+    (function(col){sw.onclick=function(){selColor=col;renderSwatches();};})(BAR_COLORS[i]);c.appendChild(sw);
+  }
+  var ci=document.createElement('input');ci.type='color';ci.value=selColor;
+  ci.style.cssText='width:24px;height:24px;border-radius:50%;border:1px solid #d1d5db;cursor:pointer;padding:0;';
+  ci.oninput=function(e){selColor=e.target.value;};c.appendChild(ci);
+}
+function onVendorChange(){
+  var vid=document.getElementById('tm-vendor').value,v=null;
+  for(var i=0;i<vendors.length;i++){if(vendors[i].id===vid){v=vendors[i];break;}}
+  if(v&&!document.getElementById('tm-name').value)document.getElementById('tm-name').value=v.trades[0]||'';
+}
+function closeTradeModal(){document.getElementById('trade-modal').style.display='none';editId=null;}
+function saveTrade(){
+  var name=document.getElementById('tm-name').value.trim(),start=document.getElementById('tm-start').value,end=document.getElementById('tm-end').value,errEl=document.getElementById('tm-err');
+  if(!name){errEl.textContent='공종명을 입력하세요.';errEl.style.display='block';return;}
+  if(!start||!end){errEl.textContent='공정 기간을 입력하세요.';errEl.style.display='block';return;}
+  if(start>end){errEl.textContent='시작일이 종료일보다 늦습니다.';errEl.style.display='block';return;}
+  var zoneId=document.getElementById('tm-zone').value,vid=document.getElementById('tm-vendor').value,vendorName='';
+  for(var i=0;i<vendors.length;i++){if(vendors[i].id===vid){vendorName=vendors[i].name;break;}}
+  var planned=parseInt(document.getElementById('tm-planned').value)||0,memo=document.getElementById('tm-memo').value.trim();
+  if(editId){for(var i=0;i<trades.length;i++){if(trades[i].id===editId){trades[i]={id:editId,zoneId:zoneId,name:name,vendor:vendorName,planned:planned,start:start,end:end,color:selColor,memo:memo};break;}}toast('공종이 수정되었습니다.');}
+  else{trades.push({id:'t'+Date.now(),zoneId:zoneId,name:name,vendor:vendorName,planned:planned,start:start,end:end,color:selColor,memo:memo});toast('공종이 추가되었습니다.');}
+  closeTradeModal();render();
+}
+function deleteTrade(id){
+  var t=null;for(var i=0;i<trades.length;i++){if(trades[i].id===id){t=trades[i];break;}}
+  if(!t||!confirm("'"+t.name+"' 공종을 삭제하시겠습니까?"))return;
+  trades=trades.filter(function(x){return x.id!==id;});delete daily[id];toast('공종이 삭제되었습니다.');render();
+}
+
+function openZoneModal(){renderZoneList();document.getElementById('zone-modal').style.display='flex';document.getElementById('new-zone').value='';}
+function renderZoneList(){
+  var c=document.getElementById('zone-list');c.innerHTML='';
+  for(var i=0;i<zones.length;i++){
+    var item=mk('div','zone-item'),nm=mk('span','',zones[i].name);nm.style.cssText='font-size:13px;font-weight:500;color:#374151;';
+    var btn=mk('button','act-btn act-btn-del','삭제');(function(zid){btn.onclick=function(){deleteZone(zid);};})(zones[i].id);
+    item.appendChild(nm);item.appendChild(btn);c.appendChild(item);
+  }
+}
+function addZone(){var name=document.getElementById('new-zone').value.trim();if(!name)return;zones.push({id:'z'+Date.now(),name:name});document.getElementById('new-zone').value='';renderZoneList();toast('구역이 추가되었습니다.');}
+function deleteZone(id){
+  var z=null;for(var i=0;i<zones.length;i++){if(zones[i].id===id){z=zones[i];break;}}
+  if(!z||!confirm("'"+z.name+"' 구역을 삭제하시겠습니까?"))return;
+  zones=zones.filter(function(x){return x.id!==id;});for(var i=0;i<trades.length;i++){if(trades[i].zoneId===id)trades[i].zoneId='';}
+  renderZoneList();toast('구역이 삭제되었습니다.');
+}
+function closeZoneModal(){document.getElementById('zone-modal').style.display='none';render();}
+
+function openWorkerModal(trade,date,shiftType){
+  curWM={trade:trade,date:date,shiftType:shiftType};
+  document.getElementById('wm-title').textContent=trade.name+' — '+date;
+  document.getElementById('wm-sub').textContent=trade.vendor||'';
+  var workers=dummyW[trade.vendor]||[{id:'wx1',name:'홍길동',in:'08:00',out:'17:30'},{id:'wx2',name:'김민수',in:'08:00',out:'17:30'}];
+  var tbody=document.getElementById('wm-body');tbody.innerHTML='';
+  for(var i=0;i<workers.length;i++){
+    var w=workers[i],h=parseInt(w.in.split(':')[0]),isDay=h<17,isNight=h>=17,isNoOut=!w.out;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td style="font-weight:600;">'+w.name+'</td><td style="color:#64748b;">'+(trade.vendor||'')+'</td><td>'+w.in+'</td><td style="color:'+(w.out?'#374151':'#f97316')+';">'+(w.out||'미퇴근')+'</td>'+
+      '<td style="text-align:center;"><input type="checkbox" '+(isDay?'checked':'')+'  data-uid="'+w.id+'" data-shift="day" style="width:15px;height:15px;accent-color:#2563eb;"></td>'+
+      '<td style="text-align:center;"><input type="checkbox" '+((isNight||isNoOut)?'checked':'')+'  data-uid="'+w.id+'" data-shift="night" style="width:15px;height:15px;accent-color:#f97316;"></td>'+
+      '<td style="text-align:center;"><input type="checkbox" '+(isNoOut?'checked':'')+'  data-uid="'+w.id+'" data-shift="overnight" style="width:15px;height:15px;accent-color:#7c3aed;"></td>';
+    tbody.appendChild(tr);
+  }
+  document.getElementById('worker-modal').style.display='flex';
+}
+function saveWorkers(){
+  if(!curWM)return;
+  var day=0,night=0,overnight=0,cbs=document.querySelectorAll('#wm-body input[type="checkbox"]');
+  for(var i=0;i<cbs.length;i++){if(cbs[i].checked){if(cbs[i].dataset.shift==='day')day++;else if(cbs[i].dataset.shift==='night')night++;else overnight++;}}
+  if(!daily[curWM.trade.id])daily[curWM.trade.id]={};
+  daily[curWM.trade.id][curWM.date]={day:day,night:night,overnight:overnight};
+  closeWorkerModal();toast('투입 인원이 저장되었습니다.');render();
+}
+function closeWorkerModal(){document.getElementById('worker-modal').style.display='none';curWM=null;}
+
+function syncAtt(){
+  var today=new Date().toISOString().slice(0,10);
+  for(var i=0;i<trades.length;i++){var t=trades[i];if(inBar(t,today)){if(!daily[t.id])daily[t.id]={};daily[t.id][today]={day:Math.floor(Math.random()*5)+1,night:Math.random()>.6?Math.floor(Math.random()*3)+1:0,overnight:Math.random()>.8?1:0};}}
+  toast('출퇴근 데이터가 동기화되었습니다.');render();
+}
+function doExport(){toast('엑셀 다운로드 기능은 실제 사이트에서 동작합니다.');}
+function toast(msg){var old=document.querySelector('.toast');if(old)old.remove();var e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.appendChild(e);setTimeout(function(){e.remove();},2800);}
+
+genDummy();
+render();
+</script>
+</body>
+</html>
